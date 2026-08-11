@@ -1,0 +1,90 @@
+<svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="800" fill="#ffffff"/>
+
+  <text x="600" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#1a1a2e">Meridian Bank — WAN Topology (Hub-and-Spoke)</text>
+  <text x="600" y="64" text-anchor="middle" font-size="14" fill="#555">Physical layer: serial DCE/DTE copper links, PPP + CHAP, OSPF Area 0</text>
+
+  <!-- Internet cloud -->
+  <ellipse cx="600" cy="120" rx="80" ry="34" fill="#e8f0fe" stroke="#4285f4" stroke-width="2"/>
+  <text x="600" y="125" text-anchor="middle" font-size="14" fill="#1a1a2e">Internet</text>
+
+  <!-- HQ node -->
+  <g>
+    <rect x="500" y="330" width="200" height="120" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2.5"/>
+    <text x="600" y="358" text-anchor="middle" font-size="16" font-weight="bold" fill="#e8590c">HQ — Yaoundé</text>
+    <text x="600" y="378" text-anchor="middle" font-size="12" fill="#333">500 users · NAT/PAT edge</text>
+    <text x="600" y="396" text-anchor="middle" font-size="12" fill="#333">VLAN10 Servers 172.16.0.0/24</text>
+    <text x="600" y="412" text-anchor="middle" font-size="12" fill="#333">VLAN20 Staff 172.16.1.0/24</text>
+    <text x="600" y="428" text-anchor="middle" font-size="12" fill="#333">VLAN30 Mgmt 172.16.2.0/24</text>
+  </g>
+
+  <!-- HQ to Internet -->
+  <line x1="600" y1="154" x2="600" y2="330" stroke="#4285f4" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Branch nodes -->
+  <!-- Douala (upper left) -->
+  <g>
+    <rect x="80" y="180" width="190" height="110" rx="10" fill="#e6fcf5" stroke="#0ca678" stroke-width="2.5"/>
+    <text x="175" y="206" text-anchor="middle" font-size="15" font-weight="bold" fill="#0ca678">Branch A — Douala</text>
+    <text x="175" y="224" text-anchor="middle" font-size="12" fill="#333">120 users · 200 km</text>
+    <text x="175" y="240" text-anchor="middle" font-size="12" fill="#333">VLAN20 172.16.4.0/25</text>
+    <text x="175" y="256" text-anchor="middle" font-size="12" fill="#333">VLAN30 172.16.4.128/26</text>
+    <text x="175" y="272" text-anchor="middle" font-size="11" fill="#666">WAN: 172.16.5.224/30</text>
+  </g>
+
+  <!-- Buea (lower left) -->
+  <g>
+    <rect x="80" y="500" width="190" height="110" rx="10" fill="#e6fcf5" stroke="#0ca678" stroke-width="2.5"/>
+    <text x="175" y="526" text-anchor="middle" font-size="15" font-weight="bold" fill="#0ca678">Branch B — Buea</text>
+    <text x="175" y="544" text-anchor="middle" font-size="12" fill="#333">60 users · 300 km</text>
+    <text x="175" y="560" text-anchor="middle" font-size="12" fill="#333">VLAN20 172.16.5.0/26</text>
+    <text x="175" y="576" text-anchor="middle" font-size="12" fill="#333">VLAN30 172.16.5.64/27</text>
+    <text x="175" y="592" text-anchor="middle" font-size="11" fill="#666">WAN: 172.16.5.228/30</text>
+  </g>
+
+  <!-- Garoua (upper right) -->
+  <g>
+    <rect x="930" y="180" width="190" height="110" rx="10" fill="#eef3ff" stroke="#4263eb" stroke-width="2.5"/>
+    <text x="1025" y="206" text-anchor="middle" font-size="15" font-weight="bold" fill="#4263eb">Branch C — Garoua</text>
+    <text x="1025" y="224" text-anchor="middle" font-size="12" fill="#333">30 users · 800 km</text>
+    <text x="1025" y="240" text-anchor="middle" font-size="12" fill="#333">VLAN20 172.16.5.128/27</text>
+    <text x="1025" y="256" text-anchor="middle" font-size="12" fill="#333">VLAN30 172.16.5.160/28</text>
+    <text x="1025" y="272" text-anchor="middle" font-size="11" fill="#666">WAN: 172.16.5.232/30</text>
+  </g>
+
+  <!-- Maroua (lower right) -->
+  <g>
+    <rect x="930" y="500" width="190" height="110" rx="10" fill="#eef3ff" stroke="#4263eb" stroke-width="2.5"/>
+    <text x="1025" y="526" text-anchor="middle" font-size="15" font-weight="bold" fill="#4263eb">Branch D — Maroua</text>
+    <text x="1025" y="544" text-anchor="middle" font-size="12" fill="#333">15 users · 1000 km</text>
+    <text x="1025" y="560" text-anchor="middle" font-size="12" fill="#333">VLAN20 172.16.5.192/28</text>
+    <text x="1025" y="576" text-anchor="middle" font-size="12" fill="#333">VLAN30 172.16.5.208/29</text>
+    <text x="1025" y="592" text-anchor="middle" font-size="11" fill="#666">WAN: 172.16.5.236/30</text>
+  </g>
+
+  <!-- WAN links (serial, PPP/CHAP) -->
+  <line x1="500" y1="360" x2="270" y2="250" stroke="#333" stroke-width="2.5"/>
+  <line x1="500" y1="410" x2="270" y2="545" stroke="#333" stroke-width="2.5"/>
+  <line x1="700" y1="360" x2="930" y2="250" stroke="#333" stroke-width="2.5"/>
+  <line x1="700" y1="410" x2="930" y2="545" stroke="#333" stroke-width="2.5"/>
+
+  <text x="380" y="290" font-size="11" fill="#555">Serial, PPP+CHAP</text>
+  <text x="380" y="500" font-size="11" fill="#555">Serial, PPP+CHAP</text>
+  <text x="800" y="290" font-size="11" fill="#555">Serial, PPP+CHAP</text>
+  <text x="800" y="500" font-size="11" fill="#555">Serial, PPP+CHAP</text>
+
+  <!-- Legend -->
+  <rect x="440" y="680" width="320" height="90" rx="6" fill="#f8f9fa" stroke="#ccc"/>
+  <text x="460" y="702" font-size="12" font-weight="bold" fill="#1a1a2e">Legend</text>
+  <line x1="460" y1="716" x2="500" y2="716" stroke="#333" stroke-width="2.5"/>
+  <text x="508" y="720" font-size="11" fill="#333">Serial WAN link (PPP, CHAP auth)</text>
+  <line x1="460" y1="736" x2="500" y2="736" stroke="#4285f4" stroke-width="2"/>
+  <text x="508" y="740" font-size="11" fill="#333">Internet edge (NAT/PAT at HQ)</text>
+  <text x="460" y="756" font-size="11" fill="#333">OSPF Area 0 runs across all 5 sites</text>
+</svg>

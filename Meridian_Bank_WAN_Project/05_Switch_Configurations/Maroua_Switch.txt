@@ -1,0 +1,43 @@
+! ============================================================
+! MERIDIAN BANK - MAROUA-SW1
+! ============================================================
+
+hostname MAROUA-SW1
+
+vlan 20
+ name STAFF
+vlan 30
+ name MGMT
+vlan 99
+ name NATIVE-UNUSED
+
+interface GigabitEthernet0/1
+ description Trunk to MAROUA-RTR (router-on-a-stick)
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,30,99
+
+interface range FastEthernet0/1 - 3
+ description Staff workstations
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+
+interface FastEthernet0/4
+ description Branch management workstation
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+
+interface Vlan30
+ ip address 172.16.5.210 255.255.255.248
+ no shutdown
+
+ip default-gateway 172.16.5.209
+
+line vty 0 4
+ login local
+ transport input ssh
+
+end

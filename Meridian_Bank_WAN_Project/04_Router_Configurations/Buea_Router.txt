@@ -1,0 +1,60 @@
+! ============================================================
+! MERIDIAN BANK - BRANCH B ROUTER (BUEA) - 60 users
+! Spoke link to HQ, 300km, DTE end (HQ supplies clock)
+! ============================================================
+
+hostname BUEA-RTR
+
+no ip domain-lookup
+enable secret Br@nchB#Buea
+username admin privilege 15 secret Adm1n#Secure1
+username HQ-RTR password 7 C0pperLink#Buea2026
+
+interface GigabitEthernet0/0
+ description Trunk to BUEA-SW1
+ no ip address
+ no shutdown
+
+interface GigabitEthernet0/0.20
+ description VLAN20 - Staff
+ encapsulation dot1Q 20
+ ip address 172.16.5.1 255.255.255.192
+
+interface GigabitEthernet0/0.30
+ description VLAN30 - Management
+ encapsulation dot1Q 30
+ ip address 172.16.5.65 255.255.255.224
+
+interface GigabitEthernet0/0.99
+ description VLAN99 - Native (unused)
+ encapsulation dot1Q 99 native
+
+interface Serial0/0/0
+ description WAN to HQ (300km) - DTE end, clock supplied by HQ
+ ip address 172.16.5.230 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ no shutdown
+
+router ospf 1
+ router-id 5.5.5.5
+ network 172.16.5.0 0.0.0.63 area 0
+ network 172.16.5.64 0.0.0.31 area 0
+ network 172.16.5.228 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+
+ip access-list standard MGMT-VTY-FILTER
+ permit 172.16.5.64 0.0.0.31
+ permit 172.16.2.0 0.0.0.255
+
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-VTY-FILTER in
+
+line console 0
+ login local
+ logging synchronous
+
+end

@@ -1,0 +1,43 @@
+! ============================================================
+! MERIDIAN BANK - BUEA-SW1
+! ============================================================
+
+hostname BUEA-SW1
+
+vlan 20
+ name STAFF
+vlan 30
+ name MGMT
+vlan 99
+ name NATIVE-UNUSED
+
+interface GigabitEthernet0/1
+ description Trunk to BUEA-RTR (router-on-a-stick)
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 20,30,99
+
+interface range FastEthernet0/1 - 12
+ description Staff workstations (any floor)
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+
+interface range FastEthernet0/13 - 16
+ description Branch management workstations
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+
+interface Vlan30
+ ip address 172.16.5.66 255.255.255.224
+ no shutdown
+
+ip default-gateway 172.16.5.65
+
+line vty 0 4
+ login local
+ transport input ssh
+
+end

@@ -1,0 +1,60 @@
+! ============================================================
+! MERIDIAN BANK - BRANCH D ROUTER (MAROUA) - 15 users
+! Spoke link to HQ, 1000km (longest link), DTE end (HQ supplies clock)
+! ============================================================
+
+hostname MAROUA-RTR
+
+no ip domain-lookup
+enable secret Br@nchD#Maroua
+username admin privilege 15 secret Adm1n#Secure1
+username HQ-RTR password 7 C0pperLink#Maroua2026
+
+interface GigabitEthernet0/0
+ description Trunk to MAROUA-SW1
+ no ip address
+ no shutdown
+
+interface GigabitEthernet0/0.20
+ description VLAN20 - Staff
+ encapsulation dot1Q 20
+ ip address 172.16.5.193 255.255.255.240
+
+interface GigabitEthernet0/0.30
+ description VLAN30 - Management
+ encapsulation dot1Q 30
+ ip address 172.16.5.209 255.255.255.248
+
+interface GigabitEthernet0/0.99
+ description VLAN99 - Native (unused)
+ encapsulation dot1Q 99 native
+
+interface Serial0/0/0
+ description WAN to HQ (1000km, longest link) - DTE end, clock supplied by HQ
+ ip address 172.16.5.238 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ no shutdown
+
+router ospf 1
+ router-id 7.7.7.7
+ network 172.16.5.192 0.0.0.15 area 0
+ network 172.16.5.208 0.0.0.7 area 0
+ network 172.16.5.236 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+
+ip access-list standard MGMT-VTY-FILTER
+ permit 172.16.5.208 0.0.0.7
+ permit 172.16.2.0 0.0.0.255
+
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-VTY-FILTER in
+
+line console 0
+ login local
+ logging synchronous
+
+end

@@ -1,0 +1,60 @@
+! ============================================================
+! MERIDIAN BANK - BRANCH C ROUTER (GAROUA) - 30 users
+! Spoke link to HQ, 800km, DTE end (HQ supplies clock)
+! ============================================================
+
+hostname GAROUA-RTR
+
+no ip domain-lookup
+enable secret Br@nchC#Garoua
+username admin privilege 15 secret Adm1n#Secure1
+username HQ-RTR password 7 C0pperLink#Garoua2026
+
+interface GigabitEthernet0/0
+ description Trunk to GAROUA-SW1
+ no ip address
+ no shutdown
+
+interface GigabitEthernet0/0.20
+ description VLAN20 - Staff
+ encapsulation dot1Q 20
+ ip address 172.16.5.129 255.255.255.224
+
+interface GigabitEthernet0/0.30
+ description VLAN30 - Management
+ encapsulation dot1Q 30
+ ip address 172.16.5.161 255.255.255.240
+
+interface GigabitEthernet0/0.99
+ description VLAN99 - Native (unused)
+ encapsulation dot1Q 99 native
+
+interface Serial0/0/0
+ description WAN to HQ (800km) - DTE end, clock supplied by HQ
+ ip address 172.16.5.234 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ no shutdown
+
+router ospf 1
+ router-id 6.6.6.6
+ network 172.16.5.128 0.0.0.31 area 0
+ network 172.16.5.160 0.0.0.15 area 0
+ network 172.16.5.232 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+
+ip access-list standard MGMT-VTY-FILTER
+ permit 172.16.5.160 0.0.0.15
+ permit 172.16.2.0 0.0.0.255
+
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-VTY-FILTER in
+
+line console 0
+ login local
+ logging synchronous
+
+end

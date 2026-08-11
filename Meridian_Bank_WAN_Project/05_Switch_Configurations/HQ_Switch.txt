@@ -1,0 +1,56 @@
+! ============================================================
+! MERIDIAN BANK - HQ-SW1 (core access/distribution switch)
+! ============================================================
+
+hostname HQ-SW1
+
+vlan 10
+ name BANKING-SRV
+vlan 20
+ name STAFF
+vlan 30
+ name MGMT
+vlan 99
+ name NATIVE-UNUSED
+
+! --- Trunk to HQ-RTR ---
+interface GigabitEthernet0/1
+ description Trunk to HQ-RTR (router-on-a-stick)
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+
+! --- Server farm ports (Core Banking Servers) ---
+interface range GigabitEthernet0/2 - 8
+ description Core Banking Server farm
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+
+! --- Staff access ports (any floor - mobility by VLAN, not by port) ---
+interface range FastEthernet0/1 - 20
+ description Staff workstations (any floor)
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+
+! --- NOC / management ports ---
+interface range FastEthernet0/21 - 24
+ description NOC / Management workstations
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+
+! --- Switch management IP (in MGMT VLAN) ---
+interface Vlan30
+ ip address 172.16.2.2 255.255.255.0
+ no shutdown
+
+ip default-gateway 172.16.2.1
+
+line vty 0 4
+ login local
+ transport input ssh
+
+end

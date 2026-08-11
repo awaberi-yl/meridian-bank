@@ -1,0 +1,139 @@
+! ============================================================
+! MERIDIAN BANK - HQ ROUTER (YAOUNDE)
+! Hub of the hub-and-spoke WAN. Terminates all 4 branch links.
+! Also the sole Internet edge (NAT/PAT breakout for all sites).
+! ============================================================
+
+hostname HQ-RTR
+
+no ip domain-lookup
+ip domain-name meridianbank.local
+
+! --- Local admin account (used before AAA/RADIUS integration) ---
+enable secret M3r1d1an#HQ
+username admin privilege 15 secret Adm1n#Secure1
+username DOUALA-RTR password 7 C0pperLink#Douala2026
+username BUEA-RTR   password 7 C0pperLink#Buea2026
+username GAROUA-RTR password 7 C0pperLink#Garoua2026
+username MAROUA-RTR password 7 C0pperLink#Maroua2026
+
+! --- VLAN sub-interfaces on the LAN trunk (router-on-a-stick) ---
+interface GigabitEthernet0/0
+ description Trunk to HQ-SW1 (core switch)
+ no ip address
+ no shutdown
+
+interface GigabitEthernet0/0.10
+ description VLAN10 - Core Banking Servers
+ encapsulation dot1Q 10
+ ip address 172.16.0.1 255.255.255.0
+ ip nat inside
+
+interface GigabitEthernet0/0.20
+ description VLAN20 - Staff
+ encapsulation dot1Q 20
+ ip address 172.16.1.1 255.255.255.0
+ ip nat inside
+
+interface GigabitEthernet0/0.30
+ description VLAN30 - Management/NOC
+ encapsulation dot1Q 30
+ ip address 172.16.2.1 255.255.255.0
+ ip nat inside
+
+interface GigabitEthernet0/0.99
+ description VLAN99 - Native (unused, no IP - security hardening)
+ encapsulation dot1Q 99 native
+
+! --- Internet edge interface (ISP hand-off, NAT outside) ---
+interface GigabitEthernet0/1
+ description WAN to ISP / Internet edge
+ ip address 41.202.x.x 255.255.255.252
+ ip nat outside
+ no shutdown
+
+! --- WAN Serial links: HQ is the DCE (clocking) end on every spoke ---
+interface Serial0/0/0
+ description WAN to Douala (200km) - DCE end
+ ip address 172.16.5.225 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ clock rate 128000
+ no shutdown
+
+interface Serial0/0/1
+ description WAN to Buea (300km) - DCE end
+ ip address 172.16.5.229 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ clock rate 128000
+ no shutdown
+
+interface Serial0/1/0
+ description WAN to Garoua (800km) - DCE end
+ ip address 172.16.5.233 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ clock rate 128000
+ no shutdown
+
+interface Serial0/1/1
+ description WAN to Maroua (1000km) - DCE end
+ ip address 172.16.5.237 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ clock rate 128000
+ no shutdown
+
+! --- OSPF: single Area 0, LAN-facing interfaces passive ---
+router ospf 1
+ router-id 1.1.1.1
+ network 172.16.0.0 0.0.0.255 area 0
+ network 172.16.1.0 0.0.0.255 area 0
+ network 172.16.2.0 0.0.0.255 area 0
+ network 172.16.5.224 0.0.0.3 area 0
+ network 172.16.5.228 0.0.0.3 area 0
+ network 172.16.5.232 0.0.0.3 area 0
+ network 172.16.5.236 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+ default-information originate
+
+! --- Default route to ISP, redistributed to branches via OSPF above ---
+ip route 0.0.0.0 0.0.0.0 41.202.x.1
+
+! --- NAT/PAT: every site's traffic exits to the Internet through HQ ---
+ip access-list standard NAT-SOURCES
+ permit 172.16.0.0 0.0.7.255
+ remark Covers HQ + all 4 branch LAN blocks (172.16.0.0/21 summary)
+
+ip nat inside source list NAT-SOURCES interface GigabitEthernet0/1 overload
+
+! --- Access control (see 06_Security_ACL_NAT_Design.md for full rationale) ---
+ip access-list extended MGMT-ACCESS-ONLY
+ permit tcp 172.16.2.0 0.0.0.255 any eq 22
+ permit tcp 172.16.4.128 0.0.0.63 any eq 22
+ permit tcp 172.16.5.64 0.0.0.31 any eq 22
+ permit tcp 172.16.5.160 0.0.0.15 any eq 22
+ permit tcp 172.16.5.208 0.0.0.7 any eq 22
+ deny   tcp any any eq 22
+ permit ip any any
+
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-VTY-FILTER in
+
+ip access-list standard MGMT-VTY-FILTER
+ permit 172.16.2.0 0.0.0.255
+ permit 172.16.4.128 0.0.0.63
+ permit 172.16.5.64 0.0.0.31
+ permit 172.16.5.160 0.0.0.15
+ permit 172.16.5.208 0.0.0.7
+
+line console 0
+ login local
+ logging synchronous
+
+end
